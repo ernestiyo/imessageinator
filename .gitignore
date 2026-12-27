@@ -1,0 +1,12 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+web/test-results/
+web/playwright-report/
+web/reference/*
+!web/reference/.gitkeep
+# Never commit fonts by accident: Apple fonts must not be redistributed.
+# Open-licensed files can be added on purpose with `git add -f`.
+web/public/fonts/*
+!web/public/fonts/README.md

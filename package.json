@@ -1,0 +1,17 @@
+{
+  "name": "imessageinator-root",
+  "private": true,
+  "type": "module",
+  "workspaces": ["web"],
+  "engines": { "node": ">=22.12.0" },
+  "scripts": {
+    "dev": "npm run dev -w web",
+    "build": "npm run build -w web",
+    "preview": "npm run preview -w web",
+    "lint": "npm run lint -w web",
+    "typecheck": "npm run typecheck -w web",
+    "test": "npm run test -w web",
+    "e2e": "npm run e2e -w web",
+    "check": "node scripts/check.mjs"
+  }
+}
