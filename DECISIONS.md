@@ -30,6 +30,7 @@ Choices the brief left open, or that changed along the way, with one line of rea
 - **A message's time changes the status bar clock from that message on.** That is the only place where a time shows by itself.
 - **The ending opens the last QR code message.** If later messages pushed it off the screen, the chat scrolls back to it first.
 - **A chat without a QR code ends on its last message** after the hold, so the tool also works for plain chats.
+- **The highlight follows the QR code inside an uploaded image.** BirthdayWishBox saves two formats, Classic and Mosaic, and in both the code sits below the middle, under a lid and a bow. The app finds the three corner squares of the code when the image is added. It expects an upright code; when it finds none, it highlights the middle.
 - **The QR part keeps its own fixed times** in both modes, because viewers need them to understand what happens.
 
 ## Engine and export

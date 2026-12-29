@@ -293,9 +293,12 @@ function planQr(project: Project, message: Message, from: Rect, start: number): 
   const w = Math.min(SCREEN.w, SCREEN.h * ratio);
   const h = w / ratio;
   const photo: Rect = { x: (SCREEN.w - w) / 2, y: (SCREEN.h - h) / 2, w, h };
-  // Our own QR images have a quiet zone of 4 modules; for uploads the code's place is unknown, so take the middle.
+  // Our own QR images have a quiet zone of 4 modules. An upload in which no code was found gets the middle too.
   const side = Math.min(w, h) * (asset ? 0.8 : 0.78);
-  const code: Rect = { x: SCREEN.w / 2 - side / 2, y: SCREEN.h / 2 - side / 2, w: side, h: side };
+  const found = asset?.code;
+  const code: Rect = found
+    ? { x: photo.x + found.x * w, y: photo.y + found.y * h, w: found.w * w, h: found.h * h }
+    : { x: SCREEN.w / 2 - side / 2, y: SCREEN.h / 2 - side / 2, w: side, h: side };
   const menuH = MENU.titleH + MENU.rowsTop + MENU.rowH * MENU_ROWS.length + MENU.rowsBottom;
   const below = code.y + code.h * 0.62;
   const menu: Rect = { x: (SCREEN.w - MENU.w) / 2, y: Math.min(below, SCREEN.h - menuH - 40), w: MENU.w, h: menuH };

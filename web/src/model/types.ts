@@ -30,7 +30,14 @@ export interface Message {
 
 export interface Participant { id: string; name: string; avatar: string | null }
 
-export interface Asset { id: string; name: string; mime: string; dataUrl: string; w: number; h: number }
+/** A part of a picture, as fractions of its width and height. */
+export interface Box { x: number; y: number; w: number; h: number }
+
+export interface Asset {
+  id: string; name: string; mime: string; dataUrl: string; w: number; h: number;
+  /** Where the QR code in the picture is. Null when it has none; missing in projects from before this was looked up. */
+  code?: Box | null;
+}
 
 export interface PhoneSettings {
   unread: number;
