@@ -1,3 +1,4 @@
+import { nearestWeight, slideFontOf } from '../fonts.config';
 import { normalizeProject, uid } from '../model/defaults';
 import { pruneAssets } from '../model/storage';
 import type { Asset } from '../model/types';
@@ -70,10 +71,11 @@ const oneOf = <T extends string>(value: unknown, list: readonly T[], fallback: T
 
 function normalizeStyle(raw: Partial<TextStyle> | undefined, base: TextStyle): TextStyle {
   const r = raw ?? {};
+  const font = slideFontOf(r.font ?? base.font);
   const top = clamp(r.band?.top, 0, 0.9, base.band.top);
   const maxSize = clamp(r.maxSize, 20, 300, base.maxSize);
   return {
-    font: r.font ?? base.font, weight: clamp(r.weight, 100, 900, base.weight), color: color(r.color, base.color), caps: r.caps ?? base.caps,
+    font: font.id, weight: nearestWeight(font, clamp(r.weight, 100, 900, base.weight)), color: color(r.color, base.color), caps: r.caps ?? base.caps,
     align: oneOf(r.align, ['left', 'center'], base.align),
     outline: { width: clamp(r.outline?.width, 0, 30, base.outline.width), color: color(r.outline?.color, base.outline.color) },
     shadow: clamp(r.shadow, 0, 1, base.shadow),

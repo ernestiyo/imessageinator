@@ -256,12 +256,12 @@ async function emojiProblem(bytes: ArrayBuffer): Promise<string | null> {
 }
 
 /** Downloads a font of this site once, then keeps it in the Cache API. */
-async function fetchFont(url: string, onProgress: (p: number) => void): Promise<ArrayBuffer> {
+export async function fetchFont(url: string, onProgress: (p: number) => void): Promise<ArrayBuffer> {
   const address = new URL(`${import.meta.env.BASE_URL}${url}`, location.href).href;
   const cache = 'caches' in globalThis ? await caches.open('imessageinator-fonts').catch(() => null) : null;
   const hit = await cache?.match(address);
   if (hit) return hit.arrayBuffer();
-  // The only request the app makes: a font file of its own site, named in fonts.config.ts.
+  // The only requests the app makes: font files of its own site, named in fonts.config.ts.
   // eslint-disable-next-line no-restricted-globals
   const response = await fetch(address);
   if (!response.ok || !response.body) throw new Error(`the server answered ${response.status}`);

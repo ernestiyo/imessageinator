@@ -72,11 +72,31 @@ export function fitText(source: string, style: TextStyle, band: Rect, place: 'to
   const at = (size: number): Spec => ({ size, weight: style.weight });
   if (!text) return { lines: [], spec: at(style.maxSize), outline: 0, box: null, band, fits: true };
 
+  const mayFit = quickCheck(text, style, band, measure.shaper);
   for (let size = style.maxSize; size > style.minSize; size -= TEXT.sizeStep) {
+    if (!mayFit(size)) continue;
     const found = attempt(text, style, at(size), band, place, measure);
     if (found) return found;
   }
   return attempt(text, style, at(style.minSize), band, place, measure) ?? squeeze(text, style, at(style.minSize), band, place, measure);
+}
+
+/**
+ * Rules out sizes that are clearly too large, without wrapping the text at each of them. Widths grow with the size, so one
+ * measurement gives the fewest lines the text can take. Only for speed: a size that passes is still tried for real.
+ */
+function quickCheck(text: string, style: TextStyle, band: Rect, shaper: Shaper): (size: number) => boolean {
+  const spec = { size: style.minSize, weight: style.weight };
+  const em = (part: string) => shaper.shape(part.trimEnd(), spec).width / spec.size;
+  const paragraphs = text.split('\n');
+  const lengths = paragraphs.map(em);
+  const widest = Math.max(0, ...paragraphs.flatMap(breakPieces).map(em));
+  return (size) => {
+    const width = band.w - (style.outline.width / 50) * size;
+    // Up to one space per line is not drawn, and rounding differs a little between sizes.
+    const lines = lengths.reduce((n, length) => n + Math.max(1, Math.ceil((length * size * 0.98) / (width + size * 0.4))), 0);
+    return widest * size * 0.98 <= width && (lines - 1) * size * style.lineHeight <= band.h;
+  };
 }
 
 const outlineOf = (style: TextStyle, spec: Spec) => (style.outline.width / 100) * spec.size;

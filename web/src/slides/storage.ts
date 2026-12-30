@@ -2,6 +2,7 @@ import { AssetShelf, withoutData } from '../model/shelf';
 import { projectFromFile } from '../model/storage';
 import type { Asset, Project } from '../model/types';
 import { normalizeSlideshow, picturesOf, pruneSlideshow } from './defaults';
+import { rememberPresets } from './preset-library';
 import type { Slide, SlideshowProject } from './types';
 
 const KEY = 'wishbox-studio.slideshow';
@@ -19,6 +20,7 @@ async function save(project: SlideshowProject): Promise<void> {
   const pictures = picturesOf(clean);
   await shelf.put(Object.values(pictures));
   localStorage.setItem(KEY, JSON.stringify(mapPictures(clean, withoutData)));
+  rememberPresets(clean.presets);
   await shelf.keepOnly(new Set(Object.keys(pictures)));
 }
 

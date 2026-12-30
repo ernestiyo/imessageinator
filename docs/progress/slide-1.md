@@ -74,3 +74,26 @@ Rename iMessageinator to Wishbox Studio and add a Slideshow tool (MVP).
 - A gift screenshot gets no camera cutout, because the cutout could cover a part of the gift.
 
 **Gate:** passed at the third attempt. The first run found a real problem (the text band touched the icon area by a rounding error; the estimate is now 42 instead of 40 percent) and one in the new test helper. The second run failed on the helper again: it compared canvas settings that a command does not use. It now records only what each command uses.
+
+## Stage 4: Fonts and presets
+
+**What changed**
+
+- 11 slide fonts in 13 woff2 files (320 KB together), with their OFL texts, in `web/public/fonts/slides/`. Name, version and licence are in `web/public/fonts/README.md`.
+- `SLIDE_FONTS` in `fonts.config.ts` is a list of its own. The iPhone slots are unchanged, and the test "ships system fonts only" still passes as it was.
+- `SlideFontManager` loads a font when a preset in use needs it, through the same download and cache code as before. `ready()` waits, and refuses with the font's name when one failed.
+- Four built-in presets. Custom presets are saved under `wishbox-studio.presets` and inside the project file.
+
+**Files:** `web/public/fonts/slides/*`, `web/public/fonts/README.md`, `web/src/fonts.config.ts`, `web/src/fonts/{slide-fonts,manager}.ts`, `web/src/slides/{presets,preset-library,defaults,storage}.ts`, `web/tests/slide-fonts.test.ts`.
+
+**Decisions**
+
+- **Font files are the one kind of request after the page has loaded.** The brief asks for no requests after loading, and also for loading a font only when it is used. Both cannot be fully true, so the rule the app already had applies: only its own font files, from its own site, once, then from the cache. Exporting asks for nothing new.
+- Slide fonts are registered as "Wishbox TikTok Sans" and so on. Otherwise our Inter would count as installed on the device, and the chat's fallback would change.
+- Only weights a font really has can be chosen, because browsers fake missing ones.
+- Poppins has no variable file, so it comes in 600, 700 and 800.
+- The "Questions" palette is our own. White text has a contrast of 5.0 to 6.7 on its six colors.
+
+**Gate:** passed at the second attempt. In the first run the band test took longer than 5 seconds, because fitting a very long text tried every size in full. `fitText` now rules out sizes that are clearly too large with one measurement (83 ms became 5 ms for a long text). 700 random texts gave the same result with and without this shortcut. The test and its time limit are unchanged.
+
+Sample slides of all presets, kinds and both sizes were also drawn in Chromium and looked at.
