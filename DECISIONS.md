@@ -7,6 +7,13 @@ Choices the brief left open, or that changed along the way, with one line of rea
 - **60 fps video by default.** Asked for on 2026-12-27. A real iPhone screen recording is 60 fps, so movement looks right. 30 fps stays as an option, and is used by itself only when a browser cannot encode 60.
 - **No sound of any kind.** Removed from scope on 2026-12-27. Videos have no audio track, and marketing adds sound in their own editor.
 
+## Name
+
+- **The product is called Wishbox Studio since 2026-12-30.** It has two tools now, and only one of them makes iMessage videos.
+- **Stored data keeps the old name.** The localStorage key `imessageinator.project`, the IndexedDB database `imessageinator`, the font cache, `app: 'imessageinator'` in chat files and the `.imessageinator.json` file ending are unchanged, so existing autosaves, loaded fonts and saved files keep opening. A unit test opens files saved by the old version.
+- **Chat video opens first,** and the browser remembers the tool used last, so nothing changes for people who only make chat videos.
+- **Switching tools during an export asks first,** as leaving the export panel already did.
+
 ## Look
 
 - **The canvas is 402 × 874 pt at 3× (1206 × 2622),** the screen of the iPhone 17 Pro, because the reference captures will come from that phone.

@@ -1,6 +1,6 @@
 # Plan
 
-iMessageinator is a static, browser-only tool that turns a chat script into a video of an iPhone iMessage conversation, ending with a QR code being opened in Safari.
+Wishbox Studio is a static, browser-only app with two tools. **Chat video** turns a chat script into a video of an iPhone iMessage conversation, ending with a QR code being opened in Safari. **Slideshow** turns a slide script and pictures into a TikTok photo-mode slideshow.
 
 ## Shape of the system
 
@@ -38,7 +38,7 @@ project (JSON) ──► compileTimeline(project, layout) ──► Timeline (pl
 | Same project gives the same video | Unit test on timelines, e2e test on frame pixels |
 | Typing speed, scroll timing, QR part length | Unit tests against `timing.ts` |
 | Export is H.264, no audio track, 1080×1920, 60 fps, right length | Playwright export, then ffprobe |
-| Works under `/imessageinator/` | All e2e tests run against the production build at that path |
+| Works under `/wishbox-studio/` | All e2e tests run against the production build at that path |
 | No network after load | e2e test records every request |
 | Loads in Chrome, Firefox and Safari's engine | Smoke test in Chromium, Firefox and WebKit |
 | Looks like an iPhone | Compare mode against real captures (needs the team's screenshots) |

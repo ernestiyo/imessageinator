@@ -57,7 +57,7 @@ export async function encodeVideo(job: EncodeJob, hooks: EncodeHooks): Promise<A
   const output = new Output({ format: new Mp4OutputFormat({ fastStart: 'in-memory' }), target: new BufferTarget() });
   const video = new CanvasSource(surface.canvas, { codec: 'avc', quality: new Quality({ bitrate: job.bitrate }), keyFrameInterval: 2 });
   output.addVideoTrack(video, { frameRate: fps });
-  output.setMetadataTags({ title: 'iMessageinator' });
+  output.setMetadataTags({ title: 'Wishbox Studio' });
 
   const total = frameCount(timeline, fps);
   try {

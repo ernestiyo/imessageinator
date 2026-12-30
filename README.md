@@ -1,6 +1,9 @@
-# iMessageinator
+# Wishbox Studio
 
-An internal tool for the BirthdayWishBox marketing team. It turns a short chat into a vertical video of an iPhone iMessage conversation, seen from the recipient's side: the chat plays, someone sends a photo of a QR code, we tap it, long-press the code, tap **Open in Safari**, and the video ends while the page loads.
+An internal tool for the BirthdayWishBox marketing team, with two tools. Switch between them in the top bar.
+
+- **Chat video** turns a short chat into a vertical video of an iPhone iMessage conversation, seen from the recipient's side: the chat plays, someone sends a photo of a QR code, we tap it, long-press the code, tap **Open in Safari**, and the video ends while the page loads.
+- **Slideshow** makes TikTok photo-mode slideshows.
 
 Everything happens in your browser. There is no account, no server and no tracking. Photos, chats and fonts stay on your device.
 
@@ -9,7 +12,7 @@ Everything happens in your browser. There is no account, no server and no tracki
 
 ## Make a video
 
-1. Open the app. It starts with a sample chat that ends in a QR code message.
+1. Open the app and choose **Chat video**. It starts with a sample chat that ends in a QR code message.
 2. If a yellow bar says fonts are missing, press **Load fonts** (see [Getting the iPhone look](#getting-the-iphone-look)).
 3. Edit the messages on the right. Ctrl or ⌘ + Enter adds the next one. **Script** lets you paste a whole chat at once.
 4. Open the QR code message and enter the gift link.
@@ -49,13 +52,13 @@ npm ci
 npm run dev
 ```
 
-Open the address it prints, `http://localhost:5173/imessageinator/`.
+Open the address it prints, `http://localhost:5173/wishbox-studio/`.
 
 | Command | What it does |
 | --- | --- |
 | `npm run check` | Lint, type-check, unit tests and production build. Run it before every push |
 | `npm run build` | Writes the site to `web/dist` |
-| `npm run preview` | Serves `web/dist` under `/imessageinator/`, like GitHub Pages |
+| `npm run preview` | Serves `web/dist` under `/wishbox-studio/`, like GitHub Pages |
 | `npm run e2e` | Real exports checked with ffprobe, plus a smoke test in Chromium, Firefox and WebKit. Run `npx playwright install` once first |
 
 The browser tests save videos and stills in `web/test-results/`. They open the app with `?skip-font-check`, which hides the font warning.
@@ -70,7 +73,13 @@ The workflow in `.github/workflows/deploy.yml` checks, builds and publishes on e
 2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
 3. Push to `main`, or start the workflow by hand under **Actions**.
 
-The site appears at `https://ernestiyo.github.io/imessageinator/`. If you rename the repository, change `VITE_BASE` in the workflow to `/new-name/`.
+The site appears at `https://ernestiyo.github.io/wishbox-studio/`.
+
+> **Rename the repository first.** This app used to be called iMessageinator, and GitHub Pages serves a site under the name of its repository. Before you merge this version into `main`, rename the repository to `wishbox-studio` by hand: on GitHub, open **Settings**, **General**, **Repository name**. Until then the published page stays blank, because it looks for its files under `/wishbox-studio/`.
+>
+> The old address `https://ernestiyo.github.io/imessageinator/` stops working after the rename. GitHub does not redirect it, so send the team the new one. Chats and fonts saved in a browser stay available, because both addresses belong to `ernestiyo.github.io`.
+
+If you ever choose another name, change `VITE_BASE` in the workflow to `/new-name/`.
 
 ### Option 2: your own server
 
@@ -86,10 +95,10 @@ Use a subdomain of its own, with HTTPS. Browsers only allow video export on HTTP
 
    In Git Bash on Windows: `MSYS2_ENV_CONV_EXCL=VITE_BASE VITE_BASE=/ npm run build`
 
-2. Copy the contents of `web/dist` to a new folder on the server, for example `/var/www/imessageinator`.
+2. Copy the contents of `web/dist` to a new folder on the server, for example `/var/www/wishbox-studio`.
 3. Point a new subdomain at the server, then add **one** of the configurations below. Replace `chat.example.com`.
 
-**nginx**, as a new file such as `/etc/nginx/sites-available/imessageinator`:
+**nginx**, as a new file such as `/etc/nginx/sites-available/wishbox-studio`:
 
 ```nginx
 server {
@@ -104,7 +113,7 @@ server {
     ssl_certificate     /etc/letsencrypt/live/chat.example.com/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/chat.example.com/privkey.pem;
 
-    root /var/www/imessageinator;
+    root /var/www/wishbox-studio;
     index index.html;
     gzip on;
     gzip_types text/css application/javascript text/javascript;
@@ -128,7 +137,7 @@ Get the certificate first (for example with `certbot certonly`), enable the site
 
 ```caddy
 chat.example.com {
-    root * /var/www/imessageinator
+    root * /var/www/wishbox-studio
     encode gzip
     @assets path /assets/*
     @rest not path /assets/*
@@ -173,7 +182,7 @@ Inter is open licensed (SIL OFL 1.1) and is already installed with `npm ci`, bec
    ```
 
    - Order matters. The first source that works is used, so devices with SF Pro still use SF Pro. Move Inter to the top to use it everywhere.
-   - `url` has no leading slash, so it also works under `/imessageinator/`.
+   - `url` has no leading slash, so it also works under `/wishbox-studio/`.
    - Files with the same `family` belong together. Use `weight: '100 900'` for a variable font.
    - `tracking` is letter spacing. `'hig'` and `'display'` are for SF Pro only. Leave it out for other fonts.
 

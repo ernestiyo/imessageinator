@@ -27,7 +27,7 @@ jobs:
       # Lint, type-check, unit tests and the production build.
       - run: npm run check
         env:
-          VITE_BASE: /imessageinator/
+          VITE_BASE: /wishbox-studio/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: web/dist

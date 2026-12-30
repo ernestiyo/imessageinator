@@ -47,7 +47,7 @@ export function watch(page: Page, origin: string): { problems: string[]; request
 
 export async function openApp(page: Page, project?: Project, query = '?skip-font-check'): Promise<void> {
   await page.goto(`./${query}`);
-  await expect(page.getByRole('heading', { name: 'iMessageinator' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Wishbox Studio' })).toBeVisible();
   if (project) {
     await page.locator('input[type=file][accept*=json]').setInputFiles({ name: 'fixture.imessageinator.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(project)) });
     await expect(page.getByText(/^Opened fixture/)).toBeVisible();

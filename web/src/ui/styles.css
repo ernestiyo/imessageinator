@@ -69,6 +69,7 @@ input[type="range"] { width: 100%; accent-color: var(--flame); }
 
 /* page */
 .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 8px 18px; border-bottom: 1px solid var(--line); }
+.topbar .segmented { margin-right: auto; }
 .banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 9px 18px; background: var(--spark); color: #1B1536; font-size: 14px; }
 .banner > span { flex: 1 1 260px; }
 .banner .btn { background: #FFFFFF; border-color: #1B1536; color: #1B1536; min-height: 34px; }

@@ -42,7 +42,7 @@ export function installFakeBrowser(): void {
       createElement: () => ({ width: 0, height: 0, getContext: context }),
       fonts: { add: (f: FakeFace) => registered.add(f), delete: (f: FakeFace) => registered.delete(f) },
     },
-    location: { href: 'https://example.test/imessageinator/' },
+    location: { href: 'https://example.test/wishbox-studio/' },
   });
   // Node on a Mac would otherwise be taken for an Apple device.
   Object.defineProperty(globalThis, 'navigator', { value: { platform: 'Win32', userAgent: 'test' }, configurable: true });

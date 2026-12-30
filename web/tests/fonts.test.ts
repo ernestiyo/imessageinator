@@ -115,7 +115,7 @@ describe('fonts.config.ts', () => {
     const seen: number[] = [];
     m.subscribe(() => { if (m.progress !== null) seen.push(m.progress); });
     await m.init();
-    expect(asked).toEqual([new URL(`${import.meta.env.BASE_URL}fonts/Inter.ttf`, 'https://example.test/imessageinator/').href]);
+    expect(asked).toEqual([new URL(`${import.meta.env.BASE_URL}fonts/Inter.ttf`, 'https://example.test/wishbox-studio/').href]);
     expect(m.status.text).toMatchObject({ source: 'file', label: 'Inter Site', ok: true });
     expect(m.workerFonts()).toMatchObject([{ family: 'Inter Site', weight: '400' }]);
     expect(seen[0]).toBe(0);

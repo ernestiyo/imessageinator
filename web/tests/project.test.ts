@@ -28,7 +28,7 @@ describe('project files', () => {
   });
   it('are refused with a clear message when they are something else', async () => {
     await expect(projectFromFile(new Blob(['nope']))).rejects.toThrow('not valid JSON');
-    await expect(projectFromFile(new Blob(['{"a":1}']))).rejects.toThrow('not an iMessageinator project');
+    await expect(projectFromFile(new Blob(['{"a":1}']))).rejects.toThrow('not a Wishbox Studio chat');
     expect(() => normalizeProject({ app: 'imessageinator', version: 9, messages: [] })).toThrow('newer version');
   });
 });

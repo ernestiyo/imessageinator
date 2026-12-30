@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 const port = 4319;
 /** The production build, served under the same sub-path as GitHub Pages. */
-export const BASE = `http://localhost:${port}/imessageinator/`;
+export const BASE = `http://localhost:${port}/wishbox-studio/`;
 
 export default defineConfig({
   testDir: 'e2e',

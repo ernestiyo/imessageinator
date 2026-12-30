@@ -68,9 +68,9 @@ export function sampleProject(): Project {
 export function normalizeProject(input: unknown): Project {
   const raw = input as Partial<Project> | null;
   if (!raw || typeof raw !== 'object' || raw.app !== 'imessageinator' || !Array.isArray(raw.messages)) {
-    throw new Error('This file is not an iMessageinator project.');
+    throw new Error('This file is not a Wishbox Studio chat.');
   }
-  if ((raw.version ?? 0) > 1) throw new Error('This project was made with a newer version of iMessageinator.');
+  if ((raw.version ?? 0) > 1) throw new Error('This project was made with a newer version of Wishbox Studio.');
   const base = blankProject();
   const participants = Array.isArray(raw.participants) && raw.participants.length
     ? raw.participants.map((p) => ({ ...makeParticipant(), ...p }))
