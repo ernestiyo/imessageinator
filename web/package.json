@@ -13,6 +13,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "fflate": "^0.8.4",
     "lucide-react": "^1.96.0",
     "mediabunny": "^1.66.8",
     "qrcode": "^1.5.4",

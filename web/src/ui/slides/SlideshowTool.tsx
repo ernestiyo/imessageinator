@@ -4,10 +4,11 @@ import type { SlideshowStore } from '../../slides/store';
 import { useShell } from '../context';
 import { CheckPanel } from './CheckPanel';
 import { SlidesContext, useFindings, type SlidePanel, type SlidesApp } from './context';
+import { SlideExportPanel } from './SlideExportPanel';
 import { SlideScriptPanel } from './SlideScriptPanel';
 import type { SlideView } from './view';
 
-const PANELS: { id: SlidePanel; label: string }[] = [{ id: 'script', label: 'Script' }, { id: 'check', label: 'Check' }];
+const PANELS: { id: SlidePanel; label: string }[] = [{ id: 'script', label: 'Script' }, { id: 'check', label: 'Check' }, { id: 'export', label: 'Export' }];
 
 /** The Slideshow tool: a slide script and pictures in, a set of images for TikTok's photo mode out. */
 export function SlideshowTool({ slides, view, chat }: { slides: SlideshowStore; view: SlideView; chat: ProjectStore }) {
@@ -22,6 +23,7 @@ export function SlideshowTool({ slides, view, chat }: { slides: SlideshowStore; 
 
   let page: ReactNode;
   if (panel === 'check') page = <CheckPanel />;
+  else if (panel === 'export') page = <SlideExportPanel />;
   else page = <SlideScriptPanel />;
   return (
     <SlidesContext value={api}>

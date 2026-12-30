@@ -139,3 +139,24 @@ Sample slides of all presets, kinds and both sizes were also drawn in Chromium a
 - Credits and TikTok's commercial content setting are shown as reminders, not as warnings.
 
 **Gate:** passed at the second attempt. In the first run one new test used a text that was too short to reach the icon area. The code was right, the test text was corrected.
+
+## Stage 7: Export
+
+**What changed**
+
+- "Export ZIP": `hook-a`, `hook-b` and so on, each with `01.jpg` (that cover), the body, and `caption.txt`. Pictures have the exact size of the project.
+- "Download this slide", and "Copy caption" for the caption with its hashtags.
+- JPG at quality 0.92 by default, adjustable, or PNG.
+- An export waits for its fonts and pictures. It stops with a clear message when one of them cannot be loaded.
+
+**Files:** `web/src/export/{slides,index}.ts`, `web/src/slides/env.ts`, `web/src/ui/slides/{SlideExportPanel,SlideshowTool}.tsx`, `web/tests/slides-export.test.ts`, `web/package.json`, `package-lock.json`.
+
+**Decisions**
+
+- `caption.txt` is in every folder, so each folder is one complete post.
+- The body is drawn once and used in every folder.
+- Pictures are stored in the ZIP without compressing them again. They would hardly get smaller.
+- A chat slide on a device without Apple's fonts asks before exporting, as the Chat video tool does.
+- "Copy caption" never copies the disclosure reminder.
+
+**Gate:** passed at the first attempt.

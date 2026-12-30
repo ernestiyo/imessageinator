@@ -22,7 +22,18 @@ export class SlideImages {
   private readonly chats = new Map<Project, ImageStore>();
   get images(): Map<string, Loaded> { return this.own.images; }
 
-  async sync(project: SlideshowProject): Promise<boolean> {
+  private pending: Promise<unknown> = Promise.resolve();
+
+  /** Loads what is missing. Returns true when something changed. */
+  sync(project: SlideshowProject): Promise<boolean> {
+    const work = this.load(project);
+    this.pending = Promise.allSettled([this.pending, work]);
+    return work;
+  }
+  /** Waits for every load that has started, also those of earlier edits. */
+  async settled(): Promise<void> { await this.pending; }
+
+  private async load(project: SlideshowProject): Promise<boolean> {
     const chats = new Set(allSlides(project).flatMap((s) => (s.chat ? [s.chat] : [])));
     for (const chat of this.chats.keys()) if (!chats.has(chat)) this.chats.delete(chat);
     const changed = await Promise.all([this.own.sync({ assets: project.assets, messages: [] }), ...[...chats].map((chat) => this.of(chat).sync(chat))]);

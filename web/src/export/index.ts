@@ -13,6 +13,7 @@ import ExportWorker from './worker?worker&inline';
 
 export { Cancelled } from './encode';
 export { fileName, saveBlob, slideshowFileName } from './name';
+export { captionText, exportSlide, exportSlides, type SlidesResult } from './slides';
 
 export interface ExportPlan { method: 'offline' | 'realtime' | 'none'; fps: FrameRate; note: string }
 export interface ExportResult { blob: Blob; name: string; fps: FrameRate; seconds: number }
