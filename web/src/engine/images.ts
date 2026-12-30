@@ -55,7 +55,7 @@ export class ImageStore {
   private readonly sources = new Map<string, string>();
 
   /** Loads what is missing and drops what is gone. Returns true when something changed. */
-  async sync(project: Project): Promise<boolean> {
+  async sync(project: Pick<Project, 'assets' | 'messages'>): Promise<boolean> {
     const wanted = new Map<string, { source: string; load: () => Promise<Loaded> }>();
     for (const asset of Object.values(project.assets)) {
       if (asset.mime.startsWith('image/')) wanted.set(asset.id, { source: asset.dataUrl, load: () => decodeAsset(asset) });

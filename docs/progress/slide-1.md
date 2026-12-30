@@ -52,3 +52,25 @@ Rename iMessageinator to Wishbox Studio and add a Slideshow tool (MVP).
 - A tab that still runs the old version of the app cannot open the version 2 database. It says that it cannot save, and works again after a reload.
 
 **Gate:** passed at the first attempt. As a check of the test itself, pointing the slideshow at the chat's store made the storage tests fail, as they should.
+
+## Stage 3: Slide renderer and text
+
+**What changed**
+
+- `renderSlide(ctx, slideshow, ref, env)` draws every slide, for the preview, the thumbnails and the export. `ref` says which one: a cover variant or a body slide.
+- `fitText` finds the largest text size that fits the band and places the lines. Measured are the letters as drawn, with their outline, not only their widths.
+- Color, photo, chat and gift slides. Chats are drawn with the existing `renderFrame`, inside the existing phone body from `compose.ts`.
+- All measurements are in `web/src/slides/slide-metrics.ts`, with their sources. TikTok's areas are marked "estimate, verify".
+- The rule "whole chat, before the QR code part" moved from the player to `wholeChatAt` in `timeline.ts`, so both tools share it.
+
+**Files:** `web/src/slides/{render,text-fit,env,slide-metrics}.ts`, `web/src/engine/{text,compose,images,timeline}.ts` (exports only), `web/src/ui/player.ts`, `web/tests/slides-render.test.ts`, `web/tests/fakeBrowser.ts` (a recording canvas).
+
+**Decisions**
+
+- Words are only broken at the smallest size. If the text is still too tall, the rest is cut off with "…", because text must never leave the band. The check list warns in both cases.
+- Lines are balanced to a similar length without adding a line.
+- On chat and gift slides the text has a fixed, short band at the top, whatever the preset says, because the phone needs the space below it.
+- The phone ends at 88 percent of the height. TikTok's caption then covers the message field, not the last messages.
+- A gift screenshot gets no camera cutout, because the cutout could cover a part of the gift.
+
+**Gate:** passed at the third attempt. The first run found a real problem (the text band touched the icon area by a rounding error; the estimate is now 42 instead of 40 percent) and one in the new test helper. The second run failed on the helper again: it compared canvas settings that a command does not use. It now records only what each command uses.

@@ -22,7 +22,7 @@ export const SLIDE_PX: Record<SlideSize, Size> = {
 /** What TikTok draws on top of a post. Text stays out of both areas. */
 export const SAFE = {
   caption: { top: 0.8 }, // [BRIEF] the lowest 20 percent: account name, caption, dots and buttons; estimate, verify
-  icons: { left: 0.87, top: 0.4 }, // profile picture, like, comment, save and share on the right; estimate, verify
+  icons: { left: 0.87, top: 0.42 }, // profile picture, like, comment, save and share on the right; estimate, verify
 } as const;
 
 export function safeZones(size: Size): { name: string; rect: Rect }[] {

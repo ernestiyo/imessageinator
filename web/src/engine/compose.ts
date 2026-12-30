@@ -7,7 +7,7 @@ import type { AnyCtx, Shaper } from './text';
 export interface Size { w: number; h: number }
 
 const even = (n: number) => Math.round(n / 2) * 2;
-const BODY_PAD = BODY.bezel + BODY.rim;
+export const BODY_PAD = BODY.bezel + BODY.rim;
 /** Phone size in points, with the body around it when that is on. */
 export const phoneSize = (p: Project): Size =>
   (p.phone.frame === 'body' ? { w: SCREEN.w + BODY_PAD * 2, h: SCREEN.h + BODY_PAD * 2 } : { w: SCREEN.w, h: SCREEN.h });
@@ -19,7 +19,7 @@ export function outputSize(project: Project): Size {
 }
 
 /** Our own drawing of a phone body: a plain metal rim and an even black bezel, no buttons or logos. */
-function drawBody(ctx: AnyCtx, x: number, y: number, k: number): void {
+export function drawBody(ctx: AnyCtx, x: number, y: number, k: number): void {
   const w = (SCREEN.w + BODY_PAD * 2) * k;
   const h = (SCREEN.h + BODY_PAD * 2) * k;
   const metal = ctx.createLinearGradient(x, y, x + w, y);

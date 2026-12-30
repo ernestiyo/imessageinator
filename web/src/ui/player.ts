@@ -4,7 +4,7 @@ import { SCREEN, SCREEN_PX } from '../engine/ios-metrics';
 import { createEnv, renderFrame, sceneFor, type RenderEnv } from '../engine/render';
 import { createSurface, scratch } from '../engine/render/primitives';
 import { canvasShaper } from '../engine/text';
-import type { Timeline } from '../engine/timeline';
+import { wholeChatAt, type Timeline } from '../engine/timeline';
 import type { FontManager } from '../fonts/manager';
 import type { ProjectStore } from '../model/store';
 
@@ -54,7 +54,7 @@ export class Player {
 
   private changed(): void {
     const tl = this.timeline;
-    if (this.poster) this.time = ((tl.qr?.tapAt ?? tl.baseDuration) - 0.3) / tl.speed;
+    if (this.poster) this.time = wholeChatAt(tl);
     this.time = Math.max(0, Math.min(this.time, tl.duration));
     this.listeners.forEach((fn) => fn());
     this.draw();

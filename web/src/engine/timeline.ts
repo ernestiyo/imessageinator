@@ -50,6 +50,9 @@ export interface Timeline {
   qr: QrPart | null;
 }
 
+/** The moment (real seconds) at which the whole chat shows, before any QR code part. */
+export const wholeChatAt = (tl: Timeline): number => Math.max(0, ((tl.qr?.tapAt ?? tl.baseDuration) - 0.3) / tl.speed);
+
 export const baseTime = (tl: Timeline, t: number): number => Math.min(tl.baseDuration, Math.max(0, t * tl.speed));
 export const frameCount = (tl: Timeline, fps: number): number => Math.round(tl.duration * fps);
 

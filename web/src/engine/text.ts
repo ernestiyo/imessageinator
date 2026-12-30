@@ -25,7 +25,7 @@ export interface Shaper {
   wrap(text: string, spec: Spec, maxWidth: number): Block;
 }
 
-type RawMeasure = (text: string, spec: Spec, emoji: boolean) => number;
+export type RawMeasure = (text: string, spec: Spec, emoji: boolean) => number;
 
 const segmenter = typeof Intl !== 'undefined' && 'Segmenter' in Intl
   ? new Intl.Segmenter('en', { granularity: 'grapheme' }) : null;
@@ -124,7 +124,7 @@ export function createShaper(fonts: FontSet, raw: RawMeasure): Shaper {
 }
 
 /** Splits text where iOS may start a new line: after spaces, hyphens, dashes and slashes, and around emoji. */
-function breakPieces(text: string): string[] {
+export function breakPieces(text: string): string[] {
   const pieces: string[] = [];
   let current = '';
   const list = graphemes(text);
