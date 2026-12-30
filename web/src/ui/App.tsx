@@ -10,6 +10,7 @@ import { ChatTool } from './ChatTool';
 import { errorText, ShellContext, useShell, type ConfirmOptions, type Shell } from './context';
 import { Button, ConfirmDialog, FileButton, Segmented } from './controls';
 import type { Player } from './player';
+import { SlideshowTool } from './slides/SlideshowTool';
 import { rememberTool, savedTool, type Tool } from './tool';
 
 export const AUTOSAVE_FAILED = 'imessageinator:autosave-failed';
@@ -77,7 +78,7 @@ export function App({ store, slides, player, fonts, skipFontCheck }: Props) {
       </header>
       {tool === 'chat'
         ? <ChatTool store={store} player={player} />
-        : <main><p className="empty">The slideshow editor is being built. Chat video works as before.</p></main>}
+        : <SlideshowTool slides={slides} chat={store} />}
       <div className="toasts" role="status">
         {toasts.map((t) => (
           <div key={t.id} className={`toast toast-${t.tone}`}><span>{t.message}</span><Button variant="ghost" iconOnly icon={<X />} aria-label="Dismiss" onClick={() => setToasts((list) => list.filter((x) => x.id !== t.id))} /></div>

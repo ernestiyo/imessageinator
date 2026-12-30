@@ -3,6 +3,7 @@ import { applyScript, parseScript, toScript } from '../script/script';
 import { useApp, useProject } from './context';
 import { Button } from './controls';
 import { PanelHead } from './PanelHead';
+import { ScriptEditor } from './ScriptEditor';
 
 const HELP = `Maya: are you home yet?? [typing 3s]
 Me: just walked in [react ❤️]
@@ -18,8 +19,6 @@ export function ScriptPanel() {
   const text = draft ?? current;
   const parsed = useMemo(() => parseScript(text), [text]);
   const count = parsed.drafts.length;
-  const lines = text.split('\n').length;
-  const bad = new Set(parsed.errors.map((e) => e.line));
 
   const apply = () => {
     store.update((p) => applyScript(p, parsed));
@@ -33,13 +32,7 @@ export function ScriptPanel() {
     <div className="panel-page">
       <PanelHead title="Script" />
       <p className="lead">Write or paste the whole chat, one message per line. Me is you, any other name is the other person.</p>
-      <div className="script">
-        <pre aria-hidden="true">{Array.from({ length: lines }, (_, i) => <span key={i} className={bad.has(i + 1) ? 'bad' : ''}>{i + 1}</span>)}</pre>
-        <textarea aria-label="Script" aria-describedby="script-errors" spellCheck={false} rows={Math.max(12, lines + 1)} wrap="off" value={text} onChange={(e) => setDraft(e.target.value)} />
-      </div>
-      <div id="script-errors" aria-live="polite">
-        {parsed.errors.length > 0 && <ul className="script-errors">{parsed.errors.map((e) => <li key={`${e.line}-${e.message}`}><strong>Line {e.line}:</strong> {e.message}</li>)}</ul>}
-      </div>
+      <ScriptEditor text={text} errors={parsed.errors} onChange={setDraft} />
       <div className="row-actions">
         <Button variant="primary" disabled={parsed.errors.length > 0 || count === 0 || draft === null || draft === current} onClick={apply}>Replace conversation</Button>
         {draft !== null && draft !== current && <Button variant="ghost" onClick={() => setDraft(null)}>Discard changes</Button>}

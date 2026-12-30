@@ -97,3 +97,24 @@ Rename iMessageinator to Wishbox Studio and add a Slideshow tool (MVP).
 **Gate:** passed at the second attempt. In the first run the band test took longer than 5 seconds, because fitting a very long text tried every size in full. `fitText` now rules out sizes that are clearly too large with one measurement (83 ms became 5 ms for a long text). 700 random texts gave the same result with and without this shortcut. The test and its time limit are unchanged.
 
 Sample slides of all presets, kinds and both sizes were also drawn in Chromium and looked at.
+
+## Stage 5: Script paste
+
+**What changed**
+
+- `parseSlideScript`, `applySlideScript` and `toSlideScript` read, apply and write the format of the brief. The example of the brief is a test, word for word.
+- A Script panel with line numbers and errors per line. The editor part is shared with the chat's Script panel (`ScriptEditor`).
+- "Copy instructions for Claude", with the size and preset of the current slideshow already filled in.
+- The playbook's numbers and phrases are in `web/src/slides/rules.ts`. The instructions and the check list both read them.
+
+**Files:** `web/src/slides/{script,rules,claude-instructions}.ts`, `web/src/ui/ScriptEditor.tsx`, `web/src/ui/ScriptPanel.tsx`, `web/src/ui/slides/{SlideshowTool,SlideScriptPanel}.tsx`, `web/src/ui/slides/{context,copy}.ts`, `web/tests/slides-script.test.ts`.
+
+**Decisions**
+
+- `--- cover` takes the kind the preset uses for covers: a photo, or a color for "Questions". A cover of another kind is written as `--- cover color`. This is the only addition to the format, and without it the round trip would lose the kind.
+- Pictures are matched per kind, as in the chat script, and separately for covers and body. Pan, zoom, credit, color and chat moment stay with their picture. A `credit:` line in the script wins.
+- A text line that looks like part of the format (`---`, `credit:`) is written with a backslash in front.
+- A code block around a pasted answer is ignored, because Claude often adds one.
+- Pinterest, invented quotes and ad language are ruled out in the instructions too.
+
+**Gate:** passed at the first attempt.
