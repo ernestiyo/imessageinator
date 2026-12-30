@@ -31,3 +31,24 @@ Rename iMessageinator to Wishbox Studio and add a Slideshow tool (MVP).
 - `web/tests/fonts.test.ts` and `fakeBrowser.ts`: the made-up site address uses the new base path.
 
 **Gate:** passed at the first attempt. The smoke spec passed in Chromium. Eight stills of a chat (phone and video view) were compared between the old and the new build: all identical, byte for byte.
+
+## Stage 2: Slideshow model and storage
+
+**What changed**
+
+- `web/src/slides/` holds the slideshow's types, defaults, presets (only "Plain" so far), measurements, store and storage.
+- Undo and redo are one shared class now, `UndoStore`. `ProjectStore` and `SlideshowStore` build on it.
+- The database `imessageinator` is at version 2, with a new store `slideAssets`. Fonts and chat photos in a version 1 database stay.
+- `AssetShelf` holds the "save new, delete unused" logic that the chat autosave had. Each tool has its own shelf on its own store.
+- Autosave under `wishbox-studio.slideshow`. Pictures inside copied chats are stored in `slideAssets` too.
+- Open project, Save project, Undo and Redo work on the tool that is open. A file of the other tool asks, then switches.
+
+**Files:** `web/src/slides/{types,defaults,presets,slide-metrics,store,storage}.ts`, `web/src/model/{db,storage,store,shelf}.ts`, `web/src/export/{name,index}.ts`, `web/src/fonts.config.ts`, `web/src/main.tsx`, `web/src/ui/App.tsx`, `web/tests/slides-storage.test.ts`.
+
+**Decisions**
+
+- A slideshow file holds the custom presets the slideshow uses or has used, not the whole collection of the browser.
+- Slideshow saves wait for each other. A slideshow can hold many large pictures, so two saves can overlap, and an older one must not land last.
+- A tab that still runs the old version of the app cannot open the version 2 database. It says that it cannot save, and works again after a reload.
+
+**Gate:** passed at the first attempt. As a check of the test itself, pointing the slideshow at the chat's store made the storage tests fail, as they should.

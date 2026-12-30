@@ -1,14 +1,21 @@
-/** Two small IndexedDB stores on this device: loaded font files, and the photos of the autosaved project. */
-export type StoreName = 'fonts' | 'assets';
+/**
+ * Small IndexedDB stores on this device: loaded font files, the photos of the autosaved chat, and the pictures of the
+ * autosaved slideshow. Each autosave deletes what it no longer uses from its own store, so the two never share one.
+ */
+const STORES = ['fonts', 'assets', 'slideAssets'] as const;
+export type StoreName = (typeof STORES)[number];
 
+/** The app's first name. Renaming it would lose everything people have saved. */
 const NAME = 'imessageinator';
+/** 1: fonts and assets. 2: slideAssets added. */
+const VERSION = 2;
 let opening: Promise<IDBDatabase> | null = null;
 
 function open(): Promise<IDBDatabase> {
   opening ??= new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open(NAME, 1);
+    const request = indexedDB.open(NAME, VERSION);
     request.onupgradeneeded = () => {
-      for (const store of ['fonts', 'assets']) {
+      for (const store of STORES) {
         if (!request.result.objectStoreNames.contains(store)) request.result.createObjectStore(store, { keyPath: 'id' });
       }
     };

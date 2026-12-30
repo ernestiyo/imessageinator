@@ -1,9 +1,10 @@
 import { dataUrlToBlob } from '../engine/images';
 import { findQrBox } from '../engine/qr-box';
-import { dbAll, dbDelete, dbPut } from './db';
 import { normalizeProject, uid } from './defaults';
+import { AssetShelf, withoutData } from './shelf';
 import type { Asset, Box, Project } from './types';
 
+/** The app's first name, kept so that existing autosaves still open. */
 const KEY = 'imessageinator.project';
 export const LARGE_FILE = 20 * 1024 * 1024;
 
@@ -35,17 +36,14 @@ async function withCodes(project: Project): Promise<Project> {
   return { ...project, assets };
 }
 
-const saved = new Set<string>();
+const shelf = new AssetShelf('assets');
 
 /** The project goes to localStorage and its photos to IndexedDB, because localStorage only holds about 5 MB. */
 export async function autosave(project: Project): Promise<void> {
   const clean = pruneAssets(project);
-  for (const asset of Object.values(clean.assets)) {
-    if (!saved.has(asset.id)) { await dbPut('assets', asset); saved.add(asset.id); }
-  }
-  const light = { ...clean, assets: Object.fromEntries(Object.entries(clean.assets).map(([id, a]) => [id, { ...a, dataUrl: '' }])) };
-  localStorage.setItem(KEY, JSON.stringify(light));
-  for (const id of [...saved]) if (!clean.assets[id]) { await dbDelete('assets', id); saved.delete(id); }
+  await shelf.put(Object.values(clean.assets));
+  localStorage.setItem(KEY, JSON.stringify({ ...clean, assets: withoutData(clean.assets) }));
+  await shelf.keepOnly(new Set(Object.keys(clean.assets)));
 }
 
 export async function loadAutosave(): Promise<Project | null> {
@@ -53,11 +51,8 @@ export async function loadAutosave(): Promise<Project | null> {
   if (!raw) return null;
   try {
     const project = normalizeProject(JSON.parse(raw));
-    const stored = await dbAll<Asset>('assets').catch(() => []);
-    stored.forEach((a) => saved.add(a.id));
-    const byId = new Map(stored.map((a) => [a.id, a]));
-    const assets = Object.fromEntries(Object.keys(project.assets).flatMap((id) => { const a = byId.get(id); return a ? [[id, a]] : []; }));
-    return await withCodes({ ...project, assets });
+    const stored = await shelf.load();
+    return await withCodes({ ...project, assets: stored.fill(project.assets) });
   } catch {
     return null;
   }

@@ -89,3 +89,10 @@ export const FONT_SLOTS: Record<SlotId, SlotConfig> = {
 };
 
 export const SLOT_IDS: SlotId[] = ['text', 'display', 'emoji'];
+
+/* ------------------------------------------------------------ slideshows */
+
+/** Fonts for the text on slideshow slides. They never change the iPhone slots above. */
+export type SlideFontId =
+  | 'tiktok-sans' | 'montserrat' | 'poppins' | 'inter' | 'dm-sans' | 'anton' | 'bebas-neue' | 'league-spartan'
+  | 'playfair-display' | 'dm-serif-display' | 'caveat';
