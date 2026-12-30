@@ -7,14 +7,15 @@ import { SLIDE_PX } from '../../slides/slide-metrics';
 import type { SlideshowProject } from '../../slides/types';
 import { errorText } from '../context';
 import { Button, Field, Row, Section, Segmented } from '../controls';
-import { useFindings, useSlidesApp, useSlideshow } from './context';
+import { useFindings, useSelected, useSlidesApp, useSlideshow } from './context';
 import { copyText } from './copy';
 
 type Run = { state: 'idle' } | { state: 'running'; share: number } | { state: 'done'; result: SlidesResult } | { state: 'failed'; message: string };
 
 export function SlideExportPanel() {
-  const { slides, view, fonts, selected, confirm, toast, openPanel, exportingRef, skipFontCheck } = useSlidesApp();
+  const { slides, view, fonts, confirm, toast, openPanel, exportingRef, skipFontCheck } = useSlidesApp();
   const project = useSlideshow();
+  const { slide } = useSelected();
   const warnings = useFindings().filter((f) => f.tone === 'warning').length;
   const [run, setRun] = useState<Run>({ state: 'idle' });
   const abort = useRef<AbortController | null>(null);
@@ -47,7 +48,7 @@ export function SlideExportPanel() {
   const saveOne = async () => {
     if (!(await phoneFontsOk())) return;
     try {
-      const { blob, name } = await exportSlide(slides.project, selected, view);
+      const { blob, name } = await exportSlide(slides.project, slide.id, view);
       saveBlob(blob, name);
     } catch (e) { toast(errorText(e), 'error'); }
   };

@@ -71,6 +71,23 @@ export function viewRect(image: Size, space: Size, view: View): Rect {
   const h = space.h / k;
   return { x: ((image.w - w) * (view.x + 1)) / 2, y: ((image.h - h) * (view.y + 1)) / 2, w, h };
 }
+/** Moves the picture by a number of slide pixels, as when it is dragged. It stops at its edges. */
+export function panBy(image: Size, space: Size, view: View, dx: number, dy: number): View {
+  const part = viewRect(image, space, view);
+  const scale = part.w / space.w;
+  const move = (now: number, by: number, free: number) => (free < 0.5 ? now : Math.max(-1, Math.min(1, now - (2 * by * scale) / free)));
+  return { ...view, x: move(view.x, dx, image.w - part.w), y: move(view.y, dy, image.h - part.h) };
+}
+/** The screen inside a phone drawn at `at`. */
+function screenRect(at: Rect): Rect {
+  const k = at.w / PHONE_PT.w;
+  return { x: at.x + BODY_PAD * k, y: at.y + BODY_PAD * k, w: SCREEN.w * k, h: SCREEN.h * k };
+}
+/** The space the picture of a slide fills. */
+export function pictureSpace(project: SlideshowProject, ref: SlideRef, env: SlideEnv): Size {
+  const size = SLIDE_PX[project.size];
+  return slideAt(project, ref)?.kind === 'gift' ? screenRect(phoneRect(size, layoutText(project, ref, env))) : size;
+}
 function drawView(ctx: AnyCtx, image: Picture, view: View, to: Rect): void {
   const from = viewRect({ w: image.width, h: image.height }, to, view);
   ctx.drawImage(image, from.x, from.y, from.w, from.h, to.x, to.y, to.w, to.h);
@@ -116,7 +133,7 @@ export function renderSlide(ctx: AnyCtx, project: SlideshowProject, ref: SlideRe
 function drawPhone(ctx: AnyCtx, slide: Slide, at: Rect, picture: Picture | undefined, env: SlideEnv): void {
   const k = at.w / PHONE_PT.w;
   drawBody(ctx, at.x, at.y, k);
-  const screen = { x: at.x + BODY_PAD * k, y: at.y + BODY_PAD * k, w: SCREEN.w * k, h: SCREEN.h * k };
+  const screen = screenRect(at);
   ctx.save();
   roundRect(ctx, screen.x, screen.y, screen.w, screen.h, BODY.screenRadius * k);
   ctx.clip();

@@ -160,3 +160,28 @@ Sample slides of all presets, kinds and both sizes were also drawn in Chromium a
 - "Copy caption" never copies the disclosure reminder.
 
 **Gate:** passed at the first attempt.
+
+## Stage 8: Slideshow editor
+
+**What changed**
+
+- Left: the selected slide, previous and next, a switch that shows TikTok's areas, and a strip of all slides. Covers come first and are marked. Slides can be added, duplicated, deleted and moved, with buttons or by dragging.
+- Right: the panels Slides, Script, Style, Check and Export.
+- Slides: kind, text with a word count, picture, zoom and position, shade, credit, chat with its moment, background color, and the "Shows BirthdayWishBox" switch. A picture can also be dragged in the preview.
+- Style: size and preset. Our own presets stay as they are. A duplicate can be changed completely, and deleted.
+- The left and right arrow keys move between slides, except in a field, slider or radio button.
+- A notice with "Try again" when a slide font could not be loaded.
+
+**Files:** `web/src/ui/slides/{SlideStage,Strip,SlidesPanel,StylePanel,SlideshowTool,SlideExportPanel}.tsx`, `web/src/ui/slides/{context,view}.ts`, `web/src/slides/render.ts`, `web/src/ui/styles.css`.
+
+**Decisions**
+
+- Dragging works with a mouse or pen. On a touch screen a drag scrolls the strip and the page, so slides are moved with the arrow buttons and pictures with the sliders.
+- A slide can be dragged within the covers or within the body, not from one to the other.
+- The last cover cannot be deleted. A slideshow always has a first slide.
+- "New slideshow" asks first, keeps size and style, and can be undone.
+- Changes to the slides during an export do not change that export. Leaving the Export panel asks first, as in Chat video.
+
+**Checked by hand in Chromium** at 1280 x 800 and 375 x 667: adding a picture, dragging it, arrow keys, add, duplicate, move, delete, drag to reorder, all panels, an edited preset after a reload, undo, and the question when leaving a running export. No panel scrolls sideways.
+
+**Gate:** passed at the first attempt.

@@ -1,9 +1,10 @@
 import { createContext, use, useMemo, useSyncExternalStore } from 'react';
 import type { ProjectStore } from '../../model/store';
 import { checkSlideshow, type Finding } from '../../slides/checks';
+import { findSlide, slideAt } from '../../slides/defaults';
 import { layoutText } from '../../slides/render';
 import type { SlideshowStore } from '../../slides/store';
-import type { SlideshowProject } from '../../slides/types';
+import type { Slide, SlideRef, SlideshowProject } from '../../slides/types';
 import type { Shell } from '../context';
 import type { SlideView } from './view';
 
@@ -19,7 +20,7 @@ export interface SlidesApp extends Shell {
   selected: string;
   /** Shows a slide. With `edit`, its settings open too. */
   select(id: string, edit?: boolean): void;
-  openPanel(panel: SlidePanel): void;
+  openPanel(panel: SlidePanel, go?: boolean): void;
 }
 
 export const SlidesContext = createContext<SlidesApp | null>(null);
@@ -37,6 +38,15 @@ export const useLook = (): number => {
   const { view } = useSlidesApp();
   return useSyncExternalStore(view.subscribe, view.snapshot);
 };
+/** The slide in the preview. When it is gone, for example after an undo, the first cover takes its place. */
+export function useSelected(): { slide: Slide; ref: SlideRef } {
+  const { selected } = useSlidesApp();
+  const project = useSlideshow();
+  return useMemo(() => {
+    const ref = findSlide(project, selected) ?? { in: 'covers', at: 0 };
+    return { ref, slide: slideAt(project, ref)! };
+  }, [project, selected]);
+}
 export function useFindings(): Finding[] {
   const { view } = useSlidesApp();
   const project = useSlideshow();

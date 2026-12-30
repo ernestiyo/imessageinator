@@ -19,6 +19,8 @@ export class SlideView {
   private readonly phoneFonts: FontManager;
   private readonly listeners = new Set<() => void>();
   private version = 0;
+  /** Changes when pictures or fonts have arrived, but not when the project is edited. */
+  loads = 0;
 
   constructor(store: SlideshowStore, phoneFonts: FontManager, fonts: SlideFontManager) {
     this.store = store;
@@ -33,7 +35,7 @@ export class SlideView {
 
   /** Runs while the Slideshow tool is open, so people who only make chat videos never load its fonts. */
   open(): () => void {
-    const refresh = () => { this.env = this.build(); this.emit(); };
+    const refresh = () => { this.env = this.build(); this.loads += 1; this.emit(); };
     const stops = [this.store.subscribe(() => this.changed()), this.phoneFonts.subscribe(refresh), this.fonts.subscribe(refresh)];
     refresh();
     this.changed();
@@ -43,7 +45,7 @@ export class SlideView {
     const { project } = this.store;
     this.fonts.want(fontsOf(project));
     this.emit();
-    void this.images.sync(project).then((news) => { if (news) this.emit(); });
+    void this.images.sync(project).then((news) => { if (news) { this.loads += 1; this.emit(); } });
   }
 
   subscribe = (fn: () => void): (() => void) => { this.listeners.add(fn); return () => this.listeners.delete(fn); };
