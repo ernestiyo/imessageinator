@@ -11,15 +11,16 @@ import { errorText, ShellContext, useShell, type ConfirmOptions, type Shell } fr
 import { Button, ConfirmDialog, FileButton, Segmented } from './controls';
 import type { Player } from './player';
 import { SlideshowTool } from './slides/SlideshowTool';
+import type { SlideView } from './slides/view';
 import { rememberTool, savedTool, type Tool } from './tool';
 
 export const AUTOSAVE_FAILED = 'imessageinator:autosave-failed';
 
 interface Toast { id: number; message: string; tone: 'info' | 'error' }
-interface Props { store: ProjectStore; slides: SlideshowStore; player: Player; fonts: FontManager; skipFontCheck: boolean }
+interface Props { store: ProjectStore; slides: SlideshowStore; player: Player; view: SlideView; fonts: FontManager; skipFontCheck: boolean }
 
 /** Wishbox Studio: the top bar, messages and questions, around one of the two tools. */
-export function App({ store, slides, player, fonts, skipFontCheck }: Props) {
+export function App({ store, slides, player, view, fonts, skipFontCheck }: Props) {
   const [tool, setTool] = useState<Tool>(savedTool);
   const active: UndoStore<object> = tool === 'chat' ? store : slides;
   const [question, setQuestion] = useState<{ options: ConfirmOptions; done(ok: boolean): void } | null>(null);
@@ -78,7 +79,7 @@ export function App({ store, slides, player, fonts, skipFontCheck }: Props) {
       </header>
       {tool === 'chat'
         ? <ChatTool store={store} player={player} />
-        : <SlideshowTool slides={slides} chat={store} />}
+        : <SlideshowTool slides={slides} view={view} chat={store} />}
       <div className="toasts" role="status">
         {toasts.map((t) => (
           <div key={t.id} className={`toast toast-${t.tone}`}><span>{t.message}</span><Button variant="ghost" iconOnly icon={<X />} aria-label="Dismiss" onClick={() => setToasts((list) => list.filter((x) => x.id !== t.id))} /></div>

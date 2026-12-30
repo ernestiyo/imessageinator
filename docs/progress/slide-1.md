@@ -118,3 +118,24 @@ Sample slides of all presets, kinds and both sizes were also drawn in Chromium a
 - Pinterest, invented quotes and ad language are ruled out in the instructions too.
 
 **Gate:** passed at the first attempt.
+
+## Stage 6: Checks
+
+**What changed**
+
+- `checkSlideshow` compares a slideshow with the playbook. It gets the text layout from the renderer, so it judges what is really drawn.
+- A Check panel, updated with every edit. Each line names the slides it is about, and a click opens them. The tab shows the number of warnings.
+- `SlideView` holds the decoded pictures and measured fonts for preview, check list and export. It only works while the Slideshow tool is open.
+
+**Files:** `web/src/slides/{checks,names,render}.ts`, `web/src/ui/slides/{CheckPanel,SlideshowTool}.tsx`, `web/src/ui/slides/{context,view}.ts`, `web/src/main.tsx`, `web/src/ui/App.tsx`, `web/src/ui/styles.css`, `web/tests/slides-checks.test.ts`.
+
+**Decisions**
+
+- The cover is slide 1, so "slide 5" is the file `05.jpg`.
+- The 50 words count one cover (the longest) and the body, because that is what one viewer reads.
+- Two covers may share a picture: they are never in the same post. The same file added twice counts as the same picture.
+- A disclosure on a cover only counts when every cover has one. Otherwise a post with another cover would miss it.
+- Two checks were added to the list of the brief: a slide without a picture, and a chat slide without a chat. Both would export an empty slide.
+- Credits and TikTok's commercial content setting are shown as reminders, not as warnings.
+
+**Gate:** passed at the second attempt. In the first run one new test used a text that was too short to reach the icon area. The code was right, the test text was corrected.

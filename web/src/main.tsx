@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { FontManager } from './fonts/manager';
+import { SlideFontManager } from './fonts/slide-fonts';
 import { sampleProject } from './model/defaults';
 import { autosave, loadAutosave } from './model/storage';
 import { ProjectStore, type UndoStore } from './model/store';
@@ -9,6 +10,7 @@ import { autosaveSlideshow, loadSlideshow } from './slides/storage';
 import { SlideshowStore } from './slides/store';
 import { App, AUTOSAVE_FAILED } from './ui/App';
 import { Player } from './ui/player';
+import { SlideView } from './ui/slides/view';
 import type { Tool } from './ui/tool';
 import './ui/styles.css';
 
@@ -33,11 +35,12 @@ async function start(): Promise<void> {
   const slides = new SlideshowStore(slideshow ?? sampleSlideshow());
   const fonts = new FontManager();
   const player = new Player(store, fonts);
+  const view = new SlideView(slides, fonts, new SlideFontManager());
   keepSaved(store, autosave, 'chat');
   keepSaved(slides, autosaveSlideshow, 'slideshow');
 
   const skipFontCheck = new URLSearchParams(location.search).has('skip-font-check');
-  createRoot(document.getElementById('root')!).render(<StrictMode><App store={store} slides={slides} player={player} fonts={fonts} skipFontCheck={skipFontCheck} /></StrictMode>);
+  createRoot(document.getElementById('root')!).render(<StrictMode><App store={store} slides={slides} player={player} view={view} fonts={fonts} skipFontCheck={skipFontCheck} /></StrictMode>);
   await fonts.init();
   player.warmUp();
 }

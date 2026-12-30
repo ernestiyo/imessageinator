@@ -10,7 +10,7 @@ import type { SlideEnv } from './env';
 import { presetOf } from './presets';
 import { bandOf, bandRect, PHONE, safeZones, SCRIM, SLIDE_PX, TEXT, type Rect, type Size } from './slide-metrics';
 import { fitText, type SlideShaper, type SlideText } from './text-fit';
-import type { Preset, Slide, SlideRef, SlideshowProject, TextStyle, View } from './types';
+import type { Preset, Slide, SlideRef, SlideshowProject, SlideSize, TextStyle, View } from './types';
 
 /** Phone with its body, in points. */
 const PHONE_PT = { w: SCREEN.w + BODY_PAD * 2, h: SCREEN.h + BODY_PAD * 2 };
@@ -26,12 +26,21 @@ export function colorOf(preset: Preset, slide: Slide, ref: SlideRef): string {
 export const hasScrim = (preset: Preset, slide: Slide): boolean =>
   slide.kind === 'photo' && slide.text.trim() !== '' && (slide.scrim === 'style' ? preset.scrim : slide.scrim === 'on');
 
+/** The last layout of each slide, because preview, thumbnail and check list all ask for the same one. */
+const layouts = new WeakMap<Slide, { style: TextStyle; size: SlideSize; measure: SlideShaper; text: SlideText }>();
+
 /** Where the text of a slide goes. The check list uses it too, so it judges what is really drawn. */
 export function layoutText(project: SlideshowProject, ref: SlideRef, env: SlideEnv): SlideText {
   const slide = slideAt(project, ref)!;
   const style = styleOf(presetOf(project), ref);
+  const measure = env.text(style.font);
+  const { size } = project;
+  const last = layouts.get(slide);
+  if (last && last.style === style && last.size === size && last.measure === measure) return last.text;
   const place = slide.kind === 'chat' || slide.kind === 'gift' ? 'top' : 'middle';
-  return fitText(slide.text, style, bandRect(bandOf(slide.kind, style), SLIDE_PX[project.size]), place, env.text(style.font));
+  const text = fitText(slide.text, style, bandRect(bandOf(slide.kind, style), SLIDE_PX[size]), place, measure);
+  layouts.set(slide, { style, size, measure, text });
+  return text;
 }
 
 /** The phone below the text, body included. */
