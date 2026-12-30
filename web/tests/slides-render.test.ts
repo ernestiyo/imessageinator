@@ -4,7 +4,7 @@ import { approximateShaper, type AnyCtx } from '../src/engine/text';
 import { makeSlide, sampleSlideshow } from '../src/slides/defaults';
 import { createSlideEnv, SlideImages, type SlideEnv } from '../src/slides/env';
 import { BUILT_IN } from '../src/slides/presets';
-import { chatTimeline, colorOf, layoutText, momentOf, phoneRect, renderSlide, styleOf, viewRect } from '../src/slides/render';
+import { chatTimeline, colorOf, layoutText, momentOf, panBy, phoneRect, renderSlide, styleOf, viewRect } from '../src/slides/render';
 import { bandOf, bandRect, safeZones, SLIDE_PX, type Rect } from '../src/slides/slide-metrics';
 import { approximateSlideShaper, fitText } from '../src/slides/text-fit';
 import type { Slide, SlideKind, SlideRef, SlideshowProject, SlideSize, TextStyle } from '../src/slides/types';
@@ -106,6 +106,16 @@ describe('places on a slide', () => {
       expect(inside(part, { x: 0, y: 0, ...image })).toBe(true);
       expect(part.w / part.h).toBeCloseTo(1080 / 1920);
     }
+  });
+  it('move a picture as far as it is dragged, and stop at its edges', () => {
+    const [image, space] = [{ w: 2000, h: 1500 }, { w: 1080, h: 1920 }];
+    const start = { x: 0, y: 0, zoom: 2 };
+    const [a, b] = [viewRect(image, space, start), viewRect(image, space, panBy(image, space, start, 100, -50))];
+    expect((a.x - b.x) * (space.w / a.w)).toBeCloseTo(100);
+    expect((a.y - b.y) * (space.h / a.h)).toBeCloseTo(-50);
+    expect(panBy(image, space, start, 1e5, -1e5)).toEqual({ x: -1, y: 1, zoom: 2 });
+    // At 100% this picture is exactly as high as the slide, so it cannot move up or down.
+    expect(panBy(image, space, { x: 0, y: 0, zoom: 1 }, 0, 500).y).toBe(0);
   });
 });
 

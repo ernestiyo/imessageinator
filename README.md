@@ -3,11 +3,12 @@
 An internal tool for the BirthdayWishBox marketing team, with two tools. Switch between them in the top bar.
 
 - **Chat video** turns a short chat into a vertical video of an iPhone iMessage conversation, seen from the recipient's side: the chat plays, someone sends a photo of a QR code, we tap it, long-press the code, tap **Open in Safari**, and the video ends while the page loads.
-- **Slideshow** makes TikTok photo-mode slideshows.
+- **Slideshow** turns a short script and a few pictures into a TikTok photo-mode slideshow: a set of still images, ready to upload to TikTok or Postiz.
 
 Everything happens in your browser. There is no account, no server and no tracking. Photos, chats and fonts stay on your device.
 
 - Videos are MP4 (H.264), 1080 × 1920, 60 fps, without sound. Add music in TikTok or your video editor.
+- Slideshows are a ZIP with JPG or PNG images, 1080 × 1920 (9:16) or 1080 × 1350 (4:5), and the caption as a text file.
 - [PLAN.md](PLAN.md) explains how the code is put together, [DECISIONS.md](DECISIONS.md) why it is the way it is.
 
 ## Make a video
@@ -33,6 +34,52 @@ Maya: [qr https://birthdaywishbox.com/g/demo]
 ```
 
 `Me` or `You` is our side, any other name is the other person. Two or more names make a group chat. `[no typing]` hides the typing dots. Write `\n` for a line break inside a message.
+
+## Make a slideshow
+
+1. Open the app and choose **Slideshow**. It starts with a sample.
+2. Open **Script** and press **Copy instructions for Claude**. Paste them into Claude, fill in the topic, and paste the answer back into **Script**. You can also write the script yourself. Then press **Replace slideshow**.
+3. Click a slide on the left and add its picture in **Slides**. Drag the picture in the preview to move it. Use photos from Pexels, Unsplash or our own, never from Pinterest, and note who made them.
+4. For a chat slide, make the chat in **Chat video** first, then press **Use the current chat**. The slide keeps a copy.
+5. Choose the size and look in **Style**. To change one of our presets, press **Duplicate and edit**.
+6. Read **Check**. It compares the slideshow with our playbook. You can export either way.
+7. Open **Export** and press **Export ZIP**.
+
+The ZIP has one folder per cover: `hook-a`, `hook-b` and so on. Each folder is one complete post, with that cover as `01.jpg`, the same slides after it, and `caption.txt`. So you can post the same slideshow with different first slides and see which one works best.
+
+**Show TikTok's areas** marks where TikTok puts its own buttons and text. The left and right arrow keys move between slides. The slideshow is saved in this browser as you work, separately from the chat, and **Save project** writes it to a file with its pictures.
+
+### Slideshow script format
+
+```
+size: 9:16
+preset: his-birthday
+caption: the small stuff hits hardest, save this for his birthday week
+tags: #boyfriendbirthday #birthdayideas #giftsforhim
+--- cover
+4 birthday gifts for him that aren't cologne
+--- cover
+What he asked for vs what he got
+--- photo
+1. A playlist, one song per month
+credit: Jane Doe, Pexels
+--- gift app
+4. A gift on his phone. I made it!
+--- color
+Which one would make him cry?
+```
+
+| Line | Meaning |
+| --- | --- |
+| `size:` | `9:16` or `4:5` |
+| `preset:` | `his-birthday`, `bestie`, `questions`, `plain`, or the name of your own preset |
+| `caption:`, `tags:` | The text and hashtags of the post |
+| `--- cover` | One version of the first slide. All covers share the slides below them. Add a kind to change it: `--- cover color` |
+| `--- photo`, `--- color`, `--- chat`, `--- gift` | The other slides, in order. `gift` shows a phone screenshot inside a phone |
+| `app` after the kind | This slide shows BirthdayWishBox, so the post must say that it is ours |
+| `credit:` | Who made the photo. It is not shown on the slide |
+
+Every other line is the text of the slide above it, and each line stays a line. Applying a script keeps the pictures and chats you already added, matched in order.
 
 ## Getting the iPhone look
 
@@ -60,6 +107,8 @@ Open the address it prints, `http://localhost:5173/wishbox-studio/`.
 | `npm run build` | Writes the site to `web/dist` |
 | `npm run preview` | Serves `web/dist` under `/wishbox-studio/`, like GitHub Pages |
 | `npm run e2e` | Real exports checked with ffprobe, plus a smoke test in Chromium, Firefox and WebKit. Run `npx playwright install` once first |
+
+`npx playwright test slideshow --project=chromium` in `web/` runs only the slideshow test.
 
 The browser tests save videos and stills in `web/test-results/`. They open the app with `?skip-font-check`, which hides the font warning.
 
@@ -232,6 +281,8 @@ Then open **Compare**, load a capture, and rebuild the same chat. **Show the dif
 
 ## Known limits
 
+- **TikTok's areas are estimates.** The check list and the preview use them to warn about text under TikTok's buttons and caption. They are marked `estimate, verify` in `web/src/slides/slide-metrics.ts` and need a real screenshot.
+- **Slide fonts cover the Latin alphabet.** Other letters, and all emoji, use the fonts of your device, so they can look different on another computer.
 - **The look is not yet checked against a real iPhone.** Until the captures above exist, the values marked `estimate, verify` are guesses. The least certain are the QR long-press menu, tapback colors, the Safari loading bar and the exact feel of the animations.
 - **Fonts decide the result.** Without Apple's fonts the video does not match an iPhone.
 - **Export speed** depends on the device. On a PC with built-in graphics, a 32-second video took about 40 seconds. Slow devices take longer but never lose a frame. Choose 30 fps to go faster.

@@ -185,3 +185,95 @@ Sample slides of all presets, kinds and both sizes were also drawn in Chromium a
 **Checked by hand in Chromium** at 1280 x 800 and 375 x 667: adding a picture, dragging it, arrow keys, add, duplicate, move, delete, drag to reorder, all panels, an edited preset after a reload, undo, and the question when leaving a running export. No panel scrolls sideways.
 
 **Gate:** passed at the first attempt.
+
+## Stage 9: Tests and docs
+
+**What changed**
+
+- `web/e2e/slideshow.spec.ts`, two tests in Chromium:
+  1. Paste a script with 2 covers and 6 slides, add pictures drawn by the test and the open chat, export, unzip. There are 2 folders of 7 pictures, each decoded and exactly 1080 x 1920, plus `caption.txt`. Only the cover differs between the folders, and exporting makes no request.
+  2. At 375 x 667: arrow keys, add, move, duplicate, delete, no sideways scrolling in any panel, and the slides are back after a reload.
+- A unit test for dragging a picture. The other unit tests of the brief were written with their stages (see the table below).
+- README: "Make a slideshow" with the script format. PLAN: the new shape. DECISIONS: a "Slideshow" section with one line per choice.
+
+| The brief asks for | Test |
+| --- | --- |
+| Script parse and write round trip | `slides-script.test.ts` |
+| Text never overflows its band | `slides-render.test.ts` |
+| Every check | `slides-checks.test.ts` |
+| Same project, same pixels | `slides-render.test.ts`, on the recorded drawing commands of a fake canvas |
+| The tools never delete each other's pictures | `slides-storage.test.ts` |
+| Old chat files and autosaves still load | `old-projects.test.ts` |
+
+**Files:** `web/e2e/slideshow.spec.ts`, `web/tests/slides-render.test.ts`, README, PLAN, DECISIONS.
+
+**Gate:** passed at the second attempt. The first run stopped at lint: the new spec used `fetch` to decode a picture, which a rule of this repository forbids. The spec now uses an image element, and the rule is unchanged.
+
+**Browser tests:** the first run of the new spec failed in both tests, because the test clicked the label of the tool switch instead of its radio button. The app was right, the test was corrected. After that, the new spec (2 tests) and the smoke spec passed in Chromium.
+
+---
+
+# Final report
+
+All nine stages are done. Nothing was pushed, merged or deployed, and `main` was not touched.
+
+## Stages, commits and gates
+
+The gate is `npm run check`: lint, type-check, unit tests and build.
+
+| Stage | Commit | Gate |
+| --- | --- | --- |
+| 1 Rename | `4623fa9` | Passed at the 1st attempt |
+| 2 Model and storage | `bf700c6` | Passed at the 1st attempt |
+| 3 Renderer and text | `f48efdb` | Passed at the 3rd attempt |
+| 4 Fonts and presets | `85c4ab4` | Passed at the 2nd attempt |
+| 5 Script paste | `af4d71f` | Passed at the 1st attempt |
+| 6 Checks | `6998b9c` | Passed at the 2nd attempt |
+| 7 Export | `5504e4a` | Passed at the 1st attempt |
+| 8 Editor | `c91afa0` | Passed at the 1st attempt |
+| 9 Tests and docs | the commit that adds this report | Passed at the 2nd attempt |
+
+At the end: 145 unit tests pass, and so do the slideshow spec and the smoke spec in Chromium. Eight stills of a chat, in phone and video view, are identical byte for byte to those of the version before this work.
+
+No existing test was weakened, skipped or deleted. Two test files (`project.test.ts`, `fonts.test.ts`) and two helpers (`e2e/fixture.ts`, `fakeBrowser.ts`) were changed because of the new name and base path (see stage 1). `fakeBrowser.ts` also got a recording canvas.
+
+## Files added
+
+- `web/src/slides/`: types, defaults, presets, measurements, text fitting, renderer, script, rules, check list, storage
+- `web/src/ui/slides/`: the editor
+- `web/src/export/slides.ts`, `web/src/fonts/slide-fonts.ts`, `web/src/model/shelf.ts`
+- `web/src/ui/{ChatTool,ScriptEditor}.tsx`, `web/src/ui/tool.ts`: moved out of existing files
+- `web/public/fonts/slides/`: 13 font files (11 fonts) and their licences
+- `web/tests/`: `old-projects`, `slide-fonts` and five `slides-*` test files, and two fixtures saved by the old version
+- `web/e2e/slideshow.spec.ts`
+- One new dependency: `fflate`
+
+## Decisions to know about
+
+All of them are in DECISIONS.md, under "Slideshow". These deserve a look:
+
+1. **Slide fonts are loaded after the page.** The brief asks for no requests after loading, and also for loading a font only when it is used. Both cannot be true. The files come from our own site, once, and only when a preset needs them. No other site is ever contacted.
+2. **One addition to the script format:** `--- cover color`, for a cover of another kind than the preset's.
+3. **Two checks more than the brief lists:** a slide without a picture, and a chat slide without a chat.
+4. **TikTok's button and caption areas are estimates.**
+
+## Stills
+
+Saved by the slideshow spec in `web/test-results/`, which Git ignores: `slide-photo.jpg`, `slide-color.jpg`, `slide-chat.jpg`, `slide-gift.jpg`. The pictures in them are drawn by the test.
+
+## Test debt
+
+- **The full browser run, `npm run e2e`, was not done.** Not run on this branch: `editor.spec.ts`, `export.spec.ts` (MP4 files checked with ffprobe), `qr-image.spec.ts`, and the smoke spec in Firefox, WebKit, iPhone and Android sizes.
+- The Slideshow tool was only opened in Chromium. Safari and Firefox are untested, and so is a real phone.
+- Dragging slides in the strip and dragging a picture in the preview were checked by a script during stage 8. No test in the repository covers them. The calculation behind dragging a picture has a unit test.
+- TikTok's areas need a screenshot of a real photo post. The values are in `web/src/slides/slide-metrics.ts`.
+- No exported ZIP was uploaded to TikTok or Postiz.
+
+## Owner actions
+
+1. **Run `npm run e2e`** before merging.
+2. **Review the branch** `feat/studio-slideshow`. It starts from `fix/qr-highlight`, so it also contains the work of that branch that is not in `main` yet.
+3. **Rename the GitHub repository** to `wishbox-studio` (Settings, General) before merging. Otherwise the published page stays blank.
+4. **Check the Pages setting** (Settings, Pages): Source must be "GitHub Actions".
+5. **Merge the branch** into `main`. That publishes the site.
+6. **Send the team the new address,** `https://ernestiyo.github.io/wishbox-studio/`. The old one stops working. Chats and fonts saved in their browsers stay.

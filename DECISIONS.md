@@ -60,10 +60,56 @@ Choices the brief left open, or that changed along the way, with one line of rea
 - **Each font slot can hold several files,** one per weight, because SF Pro comes as separate files.
 - **BirthdayWishBox colors, system font, own simple components.** It belongs to the brand, but as an internal tool it does not need the product's component library or web fonts.
 
+## Slideshow
+
+**Data**
+
+- **The slideshow has its own project, autosave, undo and picture store.** Each autosave deletes pictures its project no longer uses, so a shared store would let one tool delete the other's.
+- **A copied chat is a snapshot with its own pictures.** Changing or clearing the chat never changes a finished slide.
+- **A slideshow file holds the custom presets this slideshow uses or has used,** not every preset in the browser, so sending a file does not send other work.
+- **Slideshow saves wait for each other.** Many large pictures make a save slow, and an older one must not land last.
+
+**Drawing**
+
+- **Text never leaves its band.** It gets smaller, then long words are broken, then the end is cut off with "…". The check list says so.
+- **Lines get a similar length,** without adding a line, because one word alone on the last line looks like a mistake.
+- **Chat and gift slides have a fixed, short text band,** whatever the preset says, because the phone needs the space.
+- **The phone ends at 88 percent of the height,** so TikTok's caption covers the message field and not the last messages.
+- **A gift screenshot gets no camera cutout,** because it could hide a part of the gift.
+- **A chat slide shows the whole chat, before the QR code is tapped,** the same moment the Chat video tool opens with.
+- **TikTok's areas are estimates** (`estimate, verify`), until someone measures them on a real post.
+
+**Fonts and presets**
+
+- **Slide fonts are the one kind of request after the page has loaded.** They come from our own site, only when a preset needs them, and then from the browser's cache. The other choices were to load all 320 KB for everyone, or to break the rule without saying so.
+- **Slide fonts have names of their own, such as "Wishbox Inter",** so they never count as a font of the iPhone slots and never change a chat.
+- **Only weights a font really has can be chosen,** because browsers fake the missing ones.
+- **Our own presets cannot be changed, only duplicated,** so the same name looks the same for everyone.
+- **The colors of "Questions" are our own choice.** White text has a contrast of at least 5.0 on each of them.
+
+**Script and check list**
+
+- **`--- cover color` is the only addition to the format of the brief.** Without it, a cover of another kind than the preset's would change when the script is applied again.
+- **Pictures stay with the slides of the same kind, matched in order,** separately for covers and the rest, as in the chat script.
+- **The rules of the playbook are in one file, `rules.ts`.** The check list and the instructions for Claude both read it, so they cannot disagree.
+- **The check list warns and never blocks,** because the team decides. Photo credits and TikTok's setting for commercial content are reminders, not warnings.
+- **50 words are counted as one viewer reads them:** the longest cover and the slides, not all covers together.
+- **Saying that the app is ours counts on a cover only when every cover says it,** because each cover becomes its own post.
+- **Empty photo, gift and chat slides are in the check list too.** The brief did not ask for it, but they would be exported empty.
+
+**Export and editor**
+
+- **Every folder in the ZIP is a complete post** with its own `caption.txt`, so it can be uploaded without looking anywhere else.
+- **JPG at quality 92 percent by default.** TikTok compresses every picture again, so PNG only makes the files larger.
+- **An export refuses to start with a missing slide font or picture** instead of using another font without saying so.
+- **Drag to reorder is for mouse and pen.** On a touch screen the same movement scrolls, so there are buttons for it.
+- **Slides cannot be dragged between covers and the rest,** and the last cover cannot be deleted, because a post always has one first slide.
+
 ## Tools
 
 - **TypeScript 6, not 7,** because the current typescript-eslint supports versions below 6.1.
-- **One bundle without code splitting.** It is about 860 KB (260 KB compressed), and after loading there is nothing left to fetch.
+- **One bundle without code splitting.** It is about 940 KB (285 KB compressed). After loading, only the slide fonts are left to fetch, when a slideshow uses them.
+- **`fflate` writes the ZIP** (MIT). It is small, about 13 KB of the bundle (5 KB compressed), and has no dependencies of its own.
 - **The tests use Inter** from `@expo-google-fonts/inter` (SIL OFL 1.1), a development dependency that is not part of the site.
 - **The site asks search engines not to list it** (`noindex`), because it is an internal tool. Anyone with the address can still open it.
 - **The deploy workflow runs `npm run check`, not the browser tests.** They need the browsers and several minutes, so run `npm run e2e` before larger changes.
